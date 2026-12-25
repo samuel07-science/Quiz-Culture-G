@@ -34,6 +34,7 @@ body {
     transition: background-color .2s ease, color .2s ease;
 }
 
+
 .loading-screen {
     position: fixed;
     inset: 0;
@@ -111,12 +112,13 @@ h1 {
 
 }
 
+
 #screen {
     height: 80%;
     width: 60%;
     display: flex;
     justify-content: center;
-    align-items: center;
+    /*align-items: center;*/
     flex-direction: column;
     font-family: 'Helvetica Neue', sans-serif;
     background-color: var(--Cardcolor);

@@ -103,7 +103,7 @@ async function loadQuestions() {
 /** Sélectionne les questions accessibles pour la difficulté choisie. */
 function getDifficultyPool() {
     return state.allQuestions.filter(question =>
-        Number(question.difficulty) <= state.difficulty
+        Number(question.difficulty) === state.difficulty
     );
 }
 
