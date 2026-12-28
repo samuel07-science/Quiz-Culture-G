@@ -1,0 +1,159 @@
+/**
+ * Quiz Culture G — vue des paramètres
+ * -----------------------------------
+ * Relie le formulaire à l'état commun (QuizStore) :
+ * - préremplit les champs avec les réglages enregistrés ;
+ * - met à jour les valeurs affichées et l'aperçu de la prochaine partie ;
+ * - enregistre ou réinitialise les réglages : chaque autre vue (accueil, jeu),
+ *   visible ou masquée, ainsi que les autres onglets, est prévenue aussitôt.
+ *
+ * Le brouillon en cours de modification n'est pas écrasé si les réglages
+ * changent ailleurs (autre onglet) tant qu'il n'a pas été enregistré.
+ */
+(function () {
+    'use strict';
+
+    const store = window.QuizStore;
+    const router = window.QuizRouter;
+    const config = window.QuizConfig;
+    if (!store || !router || !config) return;
+
+    function pluralLives(count) {
+        return count > 1 ? 'vies' : 'vie';
+    }
+
+    function createController(root) {
+        const form = root.querySelector('#settings-form');
+        if (!form) return null;
+
+        const difficultyInputs = Array.from(form.querySelectorAll('input[name="difficulty"]'));
+        const livesInput = form.querySelector('#lives');
+        const roundInput = form.querySelector('#round-length');
+        const livesValue = form.querySelector('[data-value="lives"]');
+        const livesUnit = form.querySelector('[data-unit="lives"]');
+        const roundValue = form.querySelector('[data-value="round-length"]');
+        const status = form.querySelector('#settings-status');
+        const resetButton = form.querySelector('#reset-settings');
+        const previewDifficulty = root.querySelector('#preview-difficulty');
+        const previewLives = root.querySelector('#preview-lives');
+        const previewRound = root.querySelector('#preview-round');
+
+        let dirty = false;
+
+        function selectedDifficulty() {
+            const checked = difficultyInputs.find(input => input.checked);
+            return checked ? Number(checked.value) : config.DEFAULTS.difficulty;
+        }
+
+        function readForm() {
+            return config.normalize({
+                difficulty: selectedDifficulty(),
+                lives: livesInput.value,
+                roundLength: roundInput.value,
+            });
+        }
+
+        function updateRangeFill(input) {
+            const min = Number(input.min);
+            const max = Number(input.max);
+            const value = Number(input.value);
+            const percent = max === min ? 0 : ((value - min) / (max - min)) * 100;
+            input.style.setProperty('--fill', `${percent}%`);
+        }
+
+        function setStatus(message, isError) {
+            status.textContent = message;
+            status.classList.toggle('is-error', Boolean(isError));
+        }
+
+        /** Affiche l'état du formulaire (valeurs, aperçu, pastilles radio). */
+        function updateUI() {
+            const settings = readForm();
+
+            livesValue.textContent = String(settings.lives);
+            livesUnit.textContent = pluralLives(settings.lives);
+            roundValue.textContent = String(settings.roundLength);
+
+            updateRangeFill(livesInput);
+            updateRangeFill(roundInput);
+
+            difficultyInputs.forEach(input => {
+                const option = input.closest('.option');
+                if (option) option.classList.toggle('is-checked', input.checked);
+            });
+
+            previewDifficulty.textContent = config.DIFFICULTY_LABELS[settings.difficulty];
+            previewLives.textContent = `${settings.lives} ${pluralLives(settings.lives)}`;
+            previewRound.textContent = `Jusqu’à ${settings.roundLength} questions`;
+        }
+
+        /** Remplit les champs avec des réglages valides puis rafraîchit l'affichage. */
+        function fillForm(settings) {
+            const normalized = config.normalize(settings);
+
+            difficultyInputs.forEach(input => {
+                input.checked = Number(input.value) === normalized.difficulty;
+            });
+            livesInput.value = String(normalized.lives);
+            roundInput.value = String(normalized.roundLength);
+            dirty = false;
+
+            updateUI();
+        }
+
+        let statusTimer = 0;
+
+        function announce(message, isError) {
+            setStatus(message, isError);
+            window.clearTimeout(statusTimer);
+            if (!isError) {
+                statusTimer = window.setTimeout(() => setStatus(''), 6000);
+            }
+        }
+
+        form.addEventListener('input', () => {
+            dirty = true;
+            updateUI();
+            setStatus('');
+        });
+
+        form.addEventListener('change', () => {
+            dirty = true;
+            updateUI();
+            setStatus('');
+        });
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+
+            // L'état commun enregistre et prévient toutes les vues (accueil, jeu…).
+            const saved = store.updateSettings(readForm());
+            fillForm(saved);
+            announce(
+                `Paramètres enregistrés : ${config.DIFFICULTY_LABELS[saved.difficulty]}, `
+                + `${saved.lives} ${pluralLives(saved.lives)} et jusqu’à ${saved.roundLength} questions par manche.`
+            );
+        });
+
+        resetButton.addEventListener('click', () => {
+            const defaults = store.resetSettings();
+            fillForm(defaults);
+            announce('Paramètres réinitialisés : les réglages par défaut sont de nouveau appliqués.');
+        });
+
+        // Un autre onglet (ou une autre source) a modifié les réglages.
+        store.subscribe((state, changed) => {
+            if (!changed.includes('settings')) return;
+            if (dirty) return;
+            fillForm(state.settings);
+        });
+
+        fillForm(store.get('settings'));
+        return { fillForm, updateUI };
+    }
+
+    router.onView((view, root) => {
+        if (view !== 'parametres') return;
+        createController(root);
+    });
+})();

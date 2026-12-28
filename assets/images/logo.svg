@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="titre-a">
+    <title id="titre-a">Logo Quiz Culture G, concept La pousse : un point d'interrogation dont le point devient une jeune pousse</title>
+    <rect x="4" y="4" width="112" height="112" rx="30" fill="#0b3b27"/>
+    <path d="M41 49c0-16 13-24 25-20 14 5 15 23 2 30-6 3-7 8-7 13" fill="none" stroke="#fff8e8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M61 86v10" fill="none" stroke="#b6f36a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M61 92c-14 0-22-8-23-20 14 0 22 8 23 20Z" fill="#b6f36a"/>
+    <path d="M61 90c3-13 12-20 26-20-2 13-11 20-26 20Z" fill="#d9ffe5"/>
+    <path d="M94 13l3.2 8.3 8.3 3.2-8.3 3.2L94 36l-3.2-8.3-8.3-3.2 8.3-3.2Z" fill="#f4b83f"/>
+    <circle cx="25" cy="93" r="4" fill="#f4b83f"/>
+</svg>

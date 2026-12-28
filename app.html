@@ -7,101 +7,170 @@
     <meta name="description"
         content="Quiz Culture G : testez vos connaissances générales avec des questions aléatoires et quatre niveaux de difficulté.">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0f8a01">
-    <meta property="og:title" content="Quiz Culture G">
+    <meta name="theme-color" content="#e8f1e0">
+    <meta property="og:title" content="Quiz Culture G — Jeu">
     <meta property="og:description"
         content="Testez vos connaissances générales avec des questions aléatoires et quatre niveaux de difficulté.">
     <meta property="og:type" content="website">
-    <title>Quiz Culture G </title>
+    <title>Quiz Culture G — Jeu</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Quiz Culture G">
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/config.js"></script>
 </head>
 
-<body>
-    <header id="theme">
+<body class="page-game">
+    <a class="skip-link" href="#screen">Aller au contenu principal</a>
 
-        <button id="theme-btn" type="button" aria-label="Changer le thème">
-            <div id="theme-container">
-                <svg id="sun" width="16" height="16" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img"
-                    aria-label="Soleil">
-                    <!-- Rayons -->
-                    <g stroke="#ffffff" stroke-width="8" stroke-linecap="round">
-                        <line x1="100" y1="15" x2="100" y2="38" />
-                        <line x1="100" y1="162" x2="100" y2="185" />
-                        <line x1="15" y1="100" x2="38" y2="100" />
-                        <line x1="162" y1="100" x2="185" y2="100" />
-
-                        <line x1="40" y1="40" x2="56" y2="56" />
-                        <line x1="144" y1="144" x2="160" y2="160" />
-                        <line x1="160" y1="40" x2="144" y2="56" />
-                        <line x1="56" y1="144" x2="40" y2="160" />
-                    </g>
-
-                    <!-- Corps du soleil -->
-                    <circle cx="100" cy="100" r="52" fill="#ffffff" />
-                </svg>
-                <svg id="moon" width="16" height="16" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
-                    role="img" aria-label="Lune" hidden>
-                    <mask id="moon-crescent">
-                        <rect width="200" height="200" fill="#ffffff" />
-                        <circle cx="125" cy="75" r="72" fill="#000000" />
-                    </mask>
-                    <circle cx="92" cy="100" r="72" fill="#ffffff" mask="url(#moon-crescent)" />
-                </svg>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="index.html" aria-label="Quiz Culture G, retour à l’accueil">
+                <img class="brand__mark" src="assets/images/logo.svg" alt="" width="44" height="44">
+                <span class="brand__name" aria-hidden="true">Quiz <em>Culture G</em></span>
+            </a>
+            <nav class="main-nav" id="navigation-principale" aria-label="Navigation principale">
+                <a href="index.html">Accueil</a>
+                <a href="app.html" aria-current="page">Jeu</a>
+                <a href="param.html">Paramètres</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Activer le mode sombre"
+                    aria-pressed="false" title="Passer en mode sombre">
+                    <span class="theme-toggle__thumb" aria-hidden="true">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                            stroke-width="2.4" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
+                            <path
+                                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"
+                            aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                </button>
+                <button type="button" class="nav-toggle" aria-controls="navigation-principale" aria-expanded="false"
+                    aria-label="Ouvrir le menu"><span aria-hidden="true"></span></button>
             </div>
-        </button>
+        </div>
     </header>
-    <main id="screen">
+
+    <main id="screen" class="game-card" data-view="jeu" aria-label="Jeu Quiz Culture G">
         <div id="loading-screen" class="loading-screen" aria-live="polite" aria-busy="true">
             <div class="loading-spinner" aria-hidden="true"></div>
-            <p>Chargement...</p>
+            <p>Chargement…</p>
         </div>
-        <h1>
-            Quiz Culture G
-        </h1>
-        <section id="container"></section>
-        <div id="start-container" class="screen" hidden>
-            <p>Bienvenue dans Quiz Culture G. Testez vos connaissances et apprenez de nouvelles choses grâce à notre
-                quiz.</p>
-            <div class="difficulty-row">
-                <label for="difficulty-select">Difficulté</label>
-                <select id="difficulty-select">
-                    <option value="1">Facile</option>
-                    <option value="2">Normal</option>
-                    <option value="3">Difficile</option>
-                    <option value="4">Épique</option>
-                </select>
+
+        <h1 class="game-title">Quiz <em>Culture G</em></h1>
+
+        <div id="container" aria-live="polite"></div>
+
+        <section id="start-container" class="screen" aria-label="Écran d’accueil du jeu" hidden>
+            <span class="kicker-hand" aria-hidden="true">C’est parti !</span>
+            <p class="welcome">Bienvenue dans Quiz Culture G. Testez vos connaissances et apprenez de nouvelles choses
+                grâce à notre quiz.</p>
+
+            <div class="start-panel">
+                <div class="difficulty-row">
+                    <label for="difficulty-select">Difficulté</label>
+                    <div class="select-wrap">
+                        <select id="difficulty-select">
+                            <option value="1">Facile</option>
+                            <option value="2">Normal</option>
+                            <option value="3">Difficile</option>
+                            <option value="4">Épique</option>
+                        </select>
+                        <svg class="select-wrap__chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </div>
+                </div>
+
+                <p class="start-info" id="start-round-info">Jusqu’à 10 questions · 3 vies · correction immédiate</p>
+
+                <div class="start-actions">
+                    <button id="start" class="btn btn--primary btn--lg btn--block" type="button">Débuter</button>
+                    <a class="btn btn--ghost btn--lg" href="param.html">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                            <path d="M9 3.5v5M15 9.5v5M8 15.5v5" />
+                        </svg>
+                        Paramètres
+                    </a>
+                </div>
             </div>
 
-            <button id="start" type="button">Débuter</button>
-        </div>
-        <div id="question-container" class="screen" hidden>
+            <p class="start-hint">Astuce : les touches <kbd>1</kbd> à <kbd>4</kbd> permettent aussi de répondre.</p>
+        </section>
+
+        <section id="question-container" class="screen" aria-label="Question en cours" hidden>
             <div id="hp-wrapper" class="hp-wrapper" aria-live="polite" aria-label="points de vie"></div>
-            <div id="progress" aria-live="polite"></div>
-            <div id="progress-bar">
-                <div id="content"></div>
+
+            <div class="progress-block">
+                <div class="progress-meta">
+                    <span id="progress" aria-live="polite"></span>
+                    <span id="progress-percent" class="progress-percent" aria-hidden="true">0 %</span>
+                </div>
+                <div id="progress-bar" role="progressbar" aria-label="Progression de la manche" aria-valuemin="0"
+                    aria-valuemax="100" aria-valuenow="0">
+                    <div id="content"></div>
+                </div>
             </div>
+
             <div id="question-card" aria-describedby="progress">
                 <h2 id="question-content"></h2>
-                <ul id="choices"></ul>
+                <ul id="choices" class="choices" role="list"></ul>
             </div>
+
             <div class="controls">
-                <button id="prev-btn" type="button" disabled>Précédent</button>
-                <button id="next-btn" type="button">Suivant</button>
+                <button id="prev-btn" class="btn btn--ghost" type="button" disabled>Précédent</button>
+                <button id="next-btn" class="btn btn--primary" type="button">Suivant</button>
             </div>
-        </div>
-        <div id="final-screen" class="screen" hidden>
+        </section>
+
+        <section id="final-screen" class="screen final-screen" aria-label="Résultat de la manche" hidden>
+            <span class="kicker-hand" aria-hidden="true">Fin de la manche</span>
             <h2>Résultat</h2>
-            <p id="score"></p>
-            <p id="hp-status"></p>
-            <p id="final-message"></p>
-            <button id="restart" type="button">Nouvelle partie</button>
-        </div>
+            <p id="score" class="final-score"></p>
+            <p id="hp-status" class="final-hp"></p>
+            <p id="final-message" class="final-message"></p>
+            <div class="final-actions">
+                <button id="restart" class="btn btn--primary btn--lg" type="button">Nouvelle partie</button>
+                <a class="btn btn--ghost btn--lg" href="param.html">Modifier les paramètres</a>
+            </div>
+        </section>
     </main>
-    <footer id="copyright">
-        &copy;2026 Quiz Culture G
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <a class="brand brand--footer" href="index.html" aria-label="Quiz Culture G, retour à l’accueil">
+                <img class="brand__mark" src="assets/images/logo.svg" alt="" width="34" height="34">
+                <span class="brand__name" aria-hidden="true">Quiz <em>Culture G</em></span>
+            </a>
+            <nav class="site-footer__nav" aria-label="Liens de pied de page">
+                <a href="index.html">Accueil</a>
+                <a href="app.html">Jeu</a>
+                <a href="param.html">Paramètres</a>
+            </nav>
+            <p class="site-footer__copy">&copy; 2026 Quiz Culture G</p>
+        </div>
     </footer>
-    <script src="js/script.js"></script>
-    <script src="js/ .js"></script>
+
+    <script src="js/store.js" defer></script>
+    <script src="js/router.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/home.js" defer></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/param.js" defer></script>
+    <script src="js/pwa.js" defer></script>
 </body>
 
 </html>
