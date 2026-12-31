@@ -46,8 +46,11 @@ valeurs par défaut : niveau Facile, 3 vies et 10 questions par manche.
 
 Les réglages sont partagés par toutes les pages : dès que vous les enregistrez,
 l'accueil et le jeu se mettent à jour, y compris s'ils sont ouverts dans un
-autre onglet. Si une manche est en cours, elle n'est pas modifiée : les nouveaux
-réglages s'appliqueront à la manche suivante.
+autre onglet. Changer la difficulté dans le sélecteur de l'écran d'accueil du
+jeu modifie lui aussi la difficulté par défaut : la page des paramètres (bouton
+radio et aperçu) et les prochaines manches reprennent aussitôt ce niveau. Si
+une manche est en cours, elle n'est pas modifiée : les nouveaux réglages
+s'appliqueront à la manche suivante.
 
 ## Un état partagé et des pages qui restent en vie
 

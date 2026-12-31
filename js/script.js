@@ -7,6 +7,10 @@
  *   paramètres (ou un autre onglet), l'écran d'accueil du jeu est mis à jour
  *   immédiatement et la manche suivante les applique, sans toucher à une
  *   manche déjà en cours ;
+ * - changer la difficulté dans le sélecteur de l'écran d'accueil du jeu met
+ *   à jour le réglage « difficulté par défaut » dans l'état commun : la page
+ *   des paramètres (radio et aperçu), les autres onglets et les prochaines
+ *   manches affichent ou utilisent aussitôt ce nouveau niveau ;
  * - chaque étape de la manche (question, réponses, cœurs, écran final) est
  *   enregistrée dans l'état commun : en changeant de page ou en rechargeant,
  *   la partie reprend exactement là où elle en était ;
@@ -394,6 +398,16 @@
             ui.previous.addEventListener('click', goToPrevious);
             ui.next.addEventListener('click', next);
             ui.restart.addEventListener('click', restart);
+
+            // Le sélecteur de difficulté de l'écran d'accueil du jeu n'est pas
+            // qu'un choix ponctuel : il modifie le réglage « difficulté par
+            // défaut » de l'état commun. La page des paramètres, l'accueil et
+            // les autres onglets abonnés sont aussitôt mis à jour.
+            ui.difficulty.addEventListener('change', () => {
+                const chosen = Number(ui.difficulty.value);
+                if (!Number.isInteger(chosen)) return;
+                store.updateSettings({ difficulty: chosen });
+            });
 
             // Un seul écouteur pour tous les choix, y compris ceux recréés à chaque question.
             ui.choices.addEventListener('click', event => {

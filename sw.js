@@ -14,7 +14,7 @@
  * Pour publier une nouvelle version, incrémentez CACHE_VERSION : l'ancien
  * cache est supprimé à l'activation du nouveau service worker.
  */
-const CACHE_VERSION = 'quiz-culture-g-v2';
+const CACHE_VERSION = 'quiz-culture-g-v3';
 
 const APP_SHELL = [
     './',
