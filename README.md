@@ -40,11 +40,13 @@ La page **Paramètres** (`param.html`) permet d'adapter le jeu :
 - les **points de vie** (de 1 à 5) ;
 - le nombre de **questions par manche** (de 5 à 20).
 
-Les réglages sont enregistrés dans le navigateur (stockage local) et
-s'appliquent à chaque nouvelle manche. Le bouton **Réinitialiser** rétablit les
-valeurs par défaut : niveau Facile, 3 vies et 10 questions par manche.
+Les réglages sont enregistrés automatiquement dans le navigateur (stockage
+local) dès que vous modifiez un champ : inutile de valider, il n'y a pas de
+bouton « Enregistrer ». Ils s'appliquent à chaque nouvelle manche. Le bouton
+**Réinitialiser** rétablit les valeurs par défaut : niveau Facile, 3 vies et
+10 questions par manche.
 
-Les réglages sont partagés par toutes les pages : dès que vous les enregistrez,
+Les réglages sont partagés par toutes les pages : dès que vous les modifiez,
 l'accueil et le jeu se mettent à jour, y compris s'ils sont ouverts dans un
 autre onglet. Changer la difficulté dans le sélecteur de l'écran d'accueil du
 jeu modifie lui aussi la difficulté par défaut : la page des paramètres (bouton
@@ -61,7 +63,7 @@ suivante sans recharger l'onglet : la page quittée est simplement masquée et
 conservée. Vous retrouvez donc, en revenant sur une page :
 
 - la manche en cours, la question affichée, les cœurs et la progression ;
-- le brouillon du formulaire de paramètres non encore enregistré ;
+- les réglages à jour, modifiés en direct depuis n'importe quelle vue ;
 - la position de défilement et le focus clavier.
 
 La partie en cours est également enregistrée dans le stockage local : elle

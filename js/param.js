@@ -9,11 +9,11 @@
  * Le contrôleur relie ensuite le formulaire à l'état commun (QuizStore) :
  * - préremplit les champs avec les réglages enregistrés ;
  * - met à jour les valeurs affichées et l'aperçu de la prochaine partie ;
- * - enregistre ou réinitialise les réglages : chaque autre vue (accueil, jeu),
- *   visible ou masquée, ainsi que les autres onglets, est prévenue aussitôt.
- *
- * Le brouillon en cours de modification n'est pas écrasé si les réglages
- * changent ailleurs (autre onglet) tant qu'il n'a pas été enregistré.
+ * - enregistre automatiquement chaque modification dès qu'un champ change
+ *   (pas de bouton « Enregistrer » à actionner) : chaque autre vue (accueil,
+ *   jeu), visible ou masquée, ainsi que les autres onglets, est prévenue
+ *   aussitôt ;
+ * - le bouton « Réinitialiser » rétablit les valeurs par défaut.
  */
 (function () {
     'use strict';
@@ -125,8 +125,6 @@
         const previewLives = root.querySelector('#preview-lives');
         const previewRound = root.querySelector('#preview-round');
 
-        let dirty = false;
-
         function selectedDifficulty() {
             const checked = difficultyInputs.find(input => input.checked);
             return checked ? Number(checked.value) : config.DEFAULTS.difficulty;
@@ -183,7 +181,6 @@
             });
             livesInput.value = String(normalized.lives);
             roundInput.value = String(normalized.roundLength);
-            dirty = false;
 
             updateUI();
         }
@@ -198,28 +195,39 @@
             }
         }
 
+        /**
+         * Enregistre aussitôt les réglages saisis dans l'état commun.
+         * Chaque modification (radio, curseur) prévient les autres vues et les
+         * autres onglets ; le formulaire est réaligné sur la valeur validée
+         * (utile si une valeur hors bornes a été ramenée dans les limites).
+         */
+        function persist() {
+            updateUI();
+            return store.updateSettings(readForm());
+        }
+
+        function describe(settings) {
+            return `${config.DIFFICULTY_LABELS[settings.difficulty]}, `
+                + `${settings.lives} ${pluralLives(settings.lives)} et jusqu’à ${settings.roundLength} questions par manche`;
+        }
+
+        // Pendant le déplacement d'un curseur : enregistrement immédiat, sans
+        // message à chaque pixel ; le message arrive au relâchement (change).
         form.addEventListener('input', () => {
-            dirty = true;
-            updateUI();
-            setStatus('');
+            persist();
         });
 
+        // Fin de modification (radio, curseur relâché) : message de confirmation.
         form.addEventListener('change', () => {
-            dirty = true;
-            updateUI();
-            setStatus('');
+            const saved = persist();
+            announce(`Paramètres enregistrés automatiquement : ${describe(saved)}.`);
         });
 
+        // Touche Entrée ou envoi implicite du formulaire : jamais de rechargement.
         form.addEventListener('submit', event => {
             event.preventDefault();
-
-            // L'état commun enregistre et prévient toutes les vues (accueil, jeu…).
-            const saved = store.updateSettings(readForm());
-            fillForm(saved);
-            announce(
-                `Paramètres enregistrés : ${config.DIFFICULTY_LABELS[saved.difficulty]}, `
-                + `${saved.lives} ${pluralLives(saved.lives)} et jusqu’à ${saved.roundLength} questions par manche.`
-            );
+            const saved = persist();
+            announce(`Paramètres enregistrés automatiquement : ${describe(saved)}.`);
         });
 
         resetButton.addEventListener('click', () => {
@@ -228,10 +236,10 @@
             announce('Paramètres réinitialisés : les réglages par défaut sont de nouveau appliqués.');
         });
 
-        // Un autre onglet (ou une autre source) a modifié les réglages.
+        // Un autre onglet (ou une autre source : sélecteur du jeu, etc.) a
+        // modifié les réglages : le formulaire et l'aperçu suivent aussitôt.
         store.subscribe((state, changed) => {
             if (!changed.includes('settings')) return;
-            if (dirty) return;
             fillForm(state.settings);
         });
 
