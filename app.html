@@ -80,12 +80,8 @@
                 <div class="difficulty-row">
                     <label for="difficulty-select">Difficulté</label>
                     <div class="select-wrap">
-                        <select id="difficulty-select">
-                            <option value="1">Facile</option>
-                            <option value="2">Normal</option>
-                            <option value="3">Difficile</option>
-                            <option value="4">Épique</option>
-                        </select>
+                        <!-- Les options sont générées par js/script.js à partir de QuizConfig.DIFFICULTY_LEVELS. -->
+                        <select id="difficulty-select"></select>
                         <svg class="select-wrap__chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none"
                             stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m6 9 6 6 6-6" />
@@ -93,7 +89,7 @@
                     </div>
                 </div>
 
-                <p class="start-info" id="start-round-info">Jusqu’à 10 questions · 3 vies · correction immédiate</p>
+                <p class="start-info" id="start-round-info"></p>
 
                 <div class="start-actions">
                     <button id="start" class="btn btn--primary btn--lg btn--block" type="button">Débuter</button>
@@ -112,12 +108,12 @@
         </section>
 
         <section id="question-container" class="screen" aria-label="Question en cours" hidden>
-            <div id="hp-wrapper" class="hp-wrapper" aria-live="polite" aria-label="points de vie"></div>
+            <div id="hp-wrapper" class="hp-wrapper" aria-live="polite"></div>
 
             <div class="progress-block">
                 <div class="progress-meta">
                     <span id="progress" aria-live="polite"></span>
-                    <span id="progress-percent" class="progress-percent" aria-hidden="true">0 %</span>
+                    <span id="progress-percent" class="progress-percent" aria-hidden="true"></span>
                 </div>
                 <div id="progress-bar" role="progressbar" aria-label="Progression de la manche" aria-valuemin="0"
                     aria-valuemax="100" aria-valuenow="0">

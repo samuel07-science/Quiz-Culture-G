@@ -18,7 +18,8 @@
 
     const store = window.QuizStore;
     const router = window.QuizRouter;
-    if (!store || !router) return;
+    const config = window.QuizConfig;
+    if (!store || !router || !config) return;
 
     const HEART_PATH = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A4.5 4.5 0 0 1 6.5 4c1.74 0 3.41.81 4.5 2.09A6.12 6.12 0 0 1 15.5 4A4.5 4.5 0 0 1 20 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
     const FALLBACK_SETTINGS = { difficulty: 1, lives: 3, roundLength: 10 };
@@ -132,6 +133,21 @@
                 revealed: [...state.revealed],
                 startedAt: state.startedAt,
             });
+        }
+
+        /** Génère les options du sélecteur de difficulté (le HTML ne contient aucune option en dur). */
+        function renderDifficultyOptions() {
+            ui.difficulty.replaceChildren();
+            const fragment = document.createDocumentFragment();
+
+            config.DIFFICULTY_LEVELS.forEach(level => {
+                const option = document.createElement('option');
+                option.value = String(level.value);
+                option.textContent = level.label;
+                fragment.appendChild(option);
+            });
+
+            ui.difficulty.appendChild(fragment);
         }
 
         /** Résume les réglages courants sur l'écran d'accueil du jeu. */
@@ -429,6 +445,7 @@
 
         async function init() {
             bindUI();
+            renderDifficultyOptions();
 
             const settings = currentSettings();
             state.difficulty = settings.difficulty;

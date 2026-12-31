@@ -10,6 +10,13 @@
  * état en y revenant (partie en cours, question affichée, brouillon du
  * formulaire de paramètres, position de défilement…).
  *
+ * Chaque vue affichée est mémorisée dans l'état commun (QuizStore.setRoute).
+ * Quand le site est ouvert par sa porte d'entrée (la racine ou index.html,
+ * ce que fait l'application installée à son lancement), le routeur rouvre
+ * directement la dernière vue : si une manche était en cours dans le jeu, on
+ * retombe sur l'écran de jeu tel qu'il était (question, correction, cœurs,
+ * progression ou résultat final), pas sur l'accueil.
+ *
  * Les contrôleurs de page s'enregistrent avec QuizRouter.onView(callback) :
  * le callback est appelé une fois par vue, avec la clé de la vue et la racine
  * <main data-view="…"> montée (celle présente dans la page au chargement ou
@@ -17,6 +24,8 @@
  */
 (function () {
     'use strict';
+
+    const store = window.QuizStore || null;
 
     const VIEWS = {
         accueil: {
@@ -67,6 +76,19 @@
 
     function initialViewElement() {
         return document.querySelector('main[data-view]');
+    }
+
+    /** Vrai si l'URL est la porte d'entrée du site : racine ou index.html, sans ancre. */
+    function isEntryUrl(url) {
+        const file = url.pathname.split('/').pop() || '';
+        return (file === '' || file === 'index.html') && !url.hash;
+    }
+
+    /** Dernière vue visitée, mémorisée dans l'état commun (ou null). */
+    function savedRoute() {
+        if (!store || typeof store.get !== 'function') return null;
+        const view = store.get('route');
+        return VIEWS[view] ? view : null;
     }
 
     function scrollToHash(hash) {
@@ -197,6 +219,7 @@
         const record = views.get(view);
         if (!record) return;
         currentView = view;
+        if (store && typeof store.setRoute === 'function') store.setRoute(view);
         syncChrome(view);
 
         if (hash) {
@@ -326,34 +349,55 @@
         const root = initialViewElement();
         if (!root) return;
 
-        const initial = VIEWS[root.dataset.view] ? root.dataset.view : 'accueil';
-        root.hidden = false;
-        currentView = initial;
-        registerView(initial, root);
-        syncChrome(initial);
-        announceView(initial, root);
+        const domView = VIEWS[root.dataset.view] ? root.dataset.view : 'accueil';
+        const url = currentUrl();
+        // Porte d'entrée (racine ou index.html sans ancre) : on rouvre la
+        // dernière vue visitée si elle diffère de la vue écrite dans la page.
+        const remembered = domView === 'accueil' && isEntryUrl(url) ? savedRoute() : null;
+        const target = remembered && remembered !== domView ? remembered : domView;
 
-        try {
-            window.history.replaceState({ view: initial }, '', window.location.href);
-        } catch (error) {
-            // Certains navigateurs limitent replaceState sur file:// : sans gravité.
+        // La vue présente dans le HTML reste dans le DOM, masquée tant que le
+        // routeur n'a pas décidé laquelle afficher.
+        root.hidden = true;
+        registerView(domView, root);
+        announceView(domView, root);
+
+        function start(view) {
+            showView(view, { restore: false, focus: false });
+
+            try {
+                const href = view === domView ? window.location.href : VIEWS[view].file + url.search;
+                window.history.replaceState({ view }, '', href);
+            } catch (error) {
+                // Certains navigateurs limitent replaceState sur file:// : sans gravité.
+            }
+
+            // Prépare les autres vues en arrière-plan pour une navigation instantanée.
+            const run = () => prefetchOtherViews(view);
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(run, { timeout: 2000 });
+            } else {
+                window.setTimeout(run, 600);
+            }
         }
 
-        // Si la page est ouverte avec une ancre, le navigateur a déjà défilé.
-        // Prépare les autres vues en arrière-plan pour une navigation instantanée.
-        const run = () => prefetchOtherViews(initial);
-        if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(run, { timeout: 2000 });
-        } else {
-            window.setTimeout(run, 600);
+        if (target !== domView) {
+            // Réouverture du site ou de l'application installée : on remonte la
+            // vue mémorisée (le contrôleur du jeu restaure ensuite la manche).
+            mountView(target)
+                .then(() => start(target))
+                .catch(() => start(domView));
+            return;
         }
+
+        start(domView);
     }
 
     if (document.readyState === 'complete') init();
     else document.addEventListener('DOMContentLoaded', init);
 
     window.QuizRouter = Object.freeze({
-        VERSION: '1.0',
+        VERSION: '1.1',
         current: () => currentView,
         getRoot: view => (views.has(view) ? views.get(view).root : null),
         isMounted: view => views.has(view),

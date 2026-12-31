@@ -9,13 +9,16 @@
  *     settings:  { difficulty, lives, roundLength }  -> localStorage
  *     theme:     'light' | 'dark'                     -> localStorage
  *     game:      partie en cours (ou null)            -> localStorage
+ *     route:     dernière vue affichée                -> localStorage
  *     questions: statistiques de questions.json (ou null, non persisté)
  *   }
  *
  * Les vues s'abonnent avec QuizStore.subscribe((state, changed) => ...) et
  * sont prévenues dès qu'une partie de l'état change : immédiatement dans la
  * page courante (vues cachées comprises) et dans les autres onglets grâce à
- * l'événement « storage ».
+ * l'événement « storage ». Si la page revient du cache de navigation
+ * (bouton Précédent, événement « pageshow »), l'état est relu depuis le
+ * stockage local pour ne jamais travailler avec des valeurs périmées.
  *
  * Les réglages et le thème restent enregistrés aux mêmes clés que dans
  * js/config.js : les choix déjà faits par l'utilisateur sont conservés.
@@ -27,8 +30,10 @@
     if (!config) return;
 
     const SESSION_KEY = 'quiz-culture-g:session';
+    const ROUTE_KEY = 'quiz-culture-g:route';
     const SESSION_VERSION = 1;
-    const MAX_LEVEL = 4;
+    const VIEWS = Object.freeze(['accueil', 'jeu', 'parametres']);
+    const MAX_LEVEL = config.DIFFICULTY_LEVELS.length;
 
     /* ------------------------- Outils de validation ------------------------- */
 
@@ -127,12 +132,55 @@
         }
     }
 
+    /**
+     * Lit la dernière vue visitée (accueil, jeu ou parametres), ou null.
+     * La valeur de l'onglet courant (sessionStorage) est prioritaire : recharger
+     * ou rouvrir la porte d'entrée dans cet onglet retrouve SA dernière vue,
+     * sans être perturbé par les autres onglets ouverts. À défaut (nouvel
+     * onglet, lancement de l'application installée), on retombe sur la
+     * dernière vue enregistrée pour tout le site (localStorage).
+     */
+    function readRoute() {
+        try {
+            const local = window.sessionStorage.getItem(ROUTE_KEY);
+            if (VIEWS.includes(local)) return local;
+        } catch (error) {
+            // sessionStorage indisponible : on lit le stockage partagé.
+        }
+
+        try {
+            const stored = window.localStorage.getItem(ROUTE_KEY);
+            if (!stored) return null;
+            const parsed = JSON.parse(stored);
+            const view = typeof parsed === 'string' ? parsed : parsed && parsed.view;
+            return VIEWS.includes(view) ? view : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    /** Enregistre la vue dans l'onglet courant puis pour tout le site. */
+    function writeRoute(view) {
+        try {
+            window.sessionStorage.setItem(ROUTE_KEY, view);
+        } catch (error) {
+            // sessionStorage indisponible : le stockage partagé suffit.
+        }
+
+        try {
+            window.localStorage.setItem(ROUTE_KEY, JSON.stringify({ view, updatedAt: Date.now() }));
+        } catch (error) {
+            console.warn('Quiz Culture G : impossible d’enregistrer la dernière vue.', error);
+        }
+    }
+
     /* ----------------------------- État interne ----------------------------- */
 
     const state = {
         settings: config.load(),
         theme: config.theme.current(),
         game: readSession(),
+        route: readRoute(),
         questions: null,
     };
 
@@ -145,6 +193,7 @@
             settings: { ...state.settings },
             theme: state.theme,
             game: state.game,
+            route: state.route,
             questions: state.questions,
         };
     }
@@ -235,6 +284,22 @@
         }
     }
 
+    /* --------------------------- Dernière vue visitée --------------------------- */
+
+    /**
+     * Mémorise la vue affichée par le routeur (accueil, jeu, parametres).
+     * Au prochain lancement à la racine du site, le routeur rouvrira cette vue.
+     */
+    function setRoute(view) {
+        if (!VIEWS.includes(view)) return state.route;
+        if (state.route === view) return state.route;
+
+        state.route = view;
+        writeRoute(view);
+        notify(['route']);
+        return state.route;
+    }
+
     /* ------------------------------- Questions ------------------------------- */
 
     function computeQuestionStats(list) {
@@ -307,11 +372,33 @@
             changed.push('game');
         }
 
+        if (isClear || event.key === ROUTE_KEY) {
+            state.route = readRoute();
+            changed.push('route');
+        }
+
         notify(changed);
+    });
+
+    /**
+     * Page restaurée depuis le cache de navigation (bouton Précédent du
+     * navigateur après une navigation complète) : le JavaScript n'a pas été
+     * rejoué, l'état en mémoire peut donc être plus ancien que le stockage.
+     * On relit tout et on prévient les vues.
+     */
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+
+        state.settings = config.load();
+        state.theme = config.theme.apply(config.theme.preferred());
+        state.game = readSession();
+        state.route = readRoute();
+        notify(['settings', 'theme', 'game', 'route']);
     });
 
     window.QuizStore = Object.freeze({
         SESSION_KEY,
+        ROUTE_KEY,
         getState,
         get,
         subscribe,
@@ -322,6 +409,7 @@
         toggleTheme,
         saveGame,
         clearGame,
+        setRoute,
         loadQuestions,
         getQuestions,
     });

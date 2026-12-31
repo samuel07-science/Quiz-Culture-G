@@ -1,7 +1,12 @@
 /**
  * Quiz Culture G — vue des paramètres
  * -----------------------------------
- * Relie le formulaire à l'état commun (QuizStore) :
+ * Le formulaire est construit par le JavaScript à partir de QuizConfig :
+ * - les options de difficulté viennent de QuizConfig.DIFFICULTY_LEVELS ;
+ * - les bornes (min, max) et les graduations des curseurs viennent de
+ *   QuizConfig.LIMITS.
+ *
+ * Le contrôleur relie ensuite le formulaire à l'état commun (QuizStore) :
  * - préremplit les champs avec les réglages enregistrés ;
  * - met à jour les valeurs affichées et l'aperçu de la prochaine partie ;
  * - enregistre ou réinitialise les réglages : chaque autre vue (accueil, jeu),
@@ -22,10 +27,92 @@
         return count > 1 ? 'vies' : 'vie';
     }
 
+    /* ----------------------- Construction du formulaire ----------------------- */
+
+    /** Crée les boutons radio de difficulté à partir de QuizConfig.DIFFICULTY_LEVELS. */
+    function buildDifficultyOptions(container) {
+        if (!container || container.children.length > 0) return;
+
+        const fragment = document.createDocumentFragment();
+
+        config.DIFFICULTY_LEVELS.forEach(level => {
+            const label = document.createElement('label');
+            label.className = 'option';
+
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'difficulty';
+            input.value = String(level.value);
+
+            const dot = document.createElement('span');
+            dot.className = 'option__dot';
+            dot.setAttribute('aria-hidden', 'true');
+
+            const body = document.createElement('span');
+            body.className = 'option__body';
+
+            const name = document.createElement('span');
+            name.className = 'option__name';
+            name.textContent = level.label;
+
+            const description = document.createElement('span');
+            description.className = 'option__desc';
+            description.textContent = level.description;
+
+            body.append(name, description);
+            label.append(input, dot, body);
+            fragment.appendChild(label);
+        });
+
+        container.appendChild(fragment);
+    }
+
+    /** Calcule les graduations affichées sous un curseur (4 repères réguliers). */
+    function scaleTicks(min, max) {
+        const span = max - min;
+        if (span <= 0) return [min];
+        if (span <= 5) return Array.from({ length: span + 1 }, (_, i) => min + i);
+
+        const intervals = 3;
+        const ticks = [];
+        for (let i = 0; i <= intervals; i++) ticks.push(Math.round(min + (span * i) / intervals));
+        return [...new Set(ticks)];
+    }
+
+    /** Pose les bornes d'un curseur et génère ses graduations d'après QuizConfig.LIMITS. */
+    function configureRange(input, scale, limits) {
+        if (input) {
+            input.min = String(limits.min);
+            input.max = String(limits.max);
+            input.step = '1';
+        }
+
+        if (!scale) return;
+        scale.replaceChildren();
+
+        const fragment = document.createDocumentFragment();
+        scaleTicks(limits.min, limits.max).forEach(tick => {
+            const item = document.createElement('span');
+            item.textContent = String(tick);
+            fragment.appendChild(item);
+        });
+        scale.appendChild(fragment);
+    }
+
     function createController(root) {
         const form = root.querySelector('#settings-form');
         if (!form) return null;
 
+        // 1. Le HTML du formulaire est construit à partir de la configuration…
+        buildDifficultyOptions(form.querySelector('[data-difficulty-options]'));
+        configureRange(form.querySelector('#lives'), form.querySelector('[data-range-scale="lives"]'), config.LIMITS.lives);
+        configureRange(
+            form.querySelector('#round-length'),
+            form.querySelector('[data-range-scale="round-length"]'),
+            config.LIMITS.roundLength
+        );
+
+        // 2. … puis on récupère les éléments désormais présents pour les piloter.
         const difficultyInputs = Array.from(form.querySelectorAll('input[name="difficulty"]'));
         const livesInput = form.querySelector('#lives');
         const roundInput = form.querySelector('#round-length');

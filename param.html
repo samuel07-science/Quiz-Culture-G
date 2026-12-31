@@ -78,57 +78,23 @@
                             <p class="setting__hint" id="difficulty-hint">Le niveau présélectionné à l’ouverture du jeu.</p>
                         </div>
                     </div>
+                    <!-- Les options sont générées par js/param.js à partir de QuizConfig.DIFFICULTY_LEVELS. -->
                     <div class="level-options" role="radiogroup" aria-labelledby="difficulty-title"
-                        aria-describedby="difficulty-hint">
-                        <label class="option">
-                            <input type="radio" name="difficulty" value="1">
-                            <span class="option__dot" aria-hidden="true"></span>
-                            <span class="option__body">
-                                <span class="option__name">Facile</span>
-                                <span class="option__desc">Pour se mettre en jambes.</span>
-                            </span>
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="difficulty" value="2">
-                            <span class="option__dot" aria-hidden="true"></span>
-                            <span class="option__body">
-                                <span class="option__name">Normal</span>
-                                <span class="option__desc">Le bon équilibre.</span>
-                            </span>
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="difficulty" value="3">
-                            <span class="option__dot" aria-hidden="true"></span>
-                            <span class="option__body">
-                                <span class="option__name">Difficile</span>
-                                <span class="option__desc">Pour les plus cultivés.</span>
-                            </span>
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="difficulty" value="4">
-                            <span class="option__dot" aria-hidden="true"></span>
-                            <span class="option__body">
-                                <span class="option__name">Épique</span>
-                                <span class="option__desc">Réservé aux plus courageux.</span>
-                            </span>
-                        </label>
-                    </div>
+                        aria-describedby="difficulty-hint" data-difficulty-options></div>
                 </div>
 
                 <div class="setting">
                     <div class="setting__head">
                         <label class="setting__title" for="lives">Points de vie</label>
                         <output class="range-value" id="lives-output" for="lives">
-                            <span data-value="lives">3</span><small data-unit="lives">vies</small>
+                            <span data-value="lives">…</span><small data-unit="lives"></small>
                         </output>
                     </div>
                     <p class="setting__hint" id="lives-hint">Nombre d’erreurs permises avant la fin de la partie.</p>
                     <div class="range-control">
-                        <input type="range" id="lives" name="lives" min="1" max="5" step="1" value="3"
-                            aria-describedby="lives-hint">
-                        <div class="range-scale" aria-hidden="true">
-                            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                        </div>
+                        <!-- Bornes, valeur et graduations sont posées par js/param.js d'après QuizConfig.LIMITS. -->
+                        <input type="range" id="lives" name="lives" aria-describedby="lives-hint">
+                        <div class="range-scale" aria-hidden="true" data-range-scale="lives"></div>
                     </div>
                 </div>
 
@@ -136,17 +102,15 @@
                     <div class="setting__head">
                         <label class="setting__title" for="round-length">Questions par manche</label>
                         <output class="range-value" id="round-length-output" for="round-length">
-                            <span data-value="round-length">10</span><small>max</small>
+                            <span data-value="round-length">…</span><small>max</small>
                         </output>
                     </div>
                     <p class="setting__hint" id="round-length-hint">Nombre maximal de questions tirées au hasard. La
                         manche s’arrête aussi si vos vies tombent à zéro.</p>
                     <div class="range-control">
-                        <input type="range" id="round-length" name="round-length" min="5" max="20" step="1" value="10"
-                            aria-describedby="round-length-hint">
-                        <div class="range-scale" aria-hidden="true">
-                            <span>5</span><span>10</span><span>15</span><span>20</span>
-                        </div>
+                        <!-- Bornes, valeur et graduations sont posées par js/param.js d'après QuizConfig.LIMITS. -->
+                        <input type="range" id="round-length" name="round-length" aria-describedby="round-length-hint">
+                        <div class="range-scale" aria-hidden="true" data-range-scale="round-length"></div>
                     </div>
                 </div>
 
@@ -166,9 +130,9 @@
                     <span class="preview-card__label" aria-hidden="true">Prochaine partie</span>
                     <h2>Votre manche, à votre façon</h2>
                     <p class="preview-chips">
-                        <span class="preview-chip" id="preview-difficulty">Facile</span>
-                        <span class="preview-chip" id="preview-lives">3 vies</span>
-                        <span class="preview-chip" id="preview-round">Jusqu’à 10 questions</span>
+                        <span class="preview-chip" id="preview-difficulty">…</span>
+                        <span class="preview-chip" id="preview-lives">…</span>
+                        <span class="preview-chip" id="preview-round">…</span>
                     </p>
                     <p class="preview-note">Les réglages sont conservés dans ce navigateur et appliqués dès la prochaine
                         manche.</p>

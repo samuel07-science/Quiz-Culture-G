@@ -5,13 +5,16 @@
  *   questions et manifeste) dans un cache versionné ;
  * - les pages et questions.json sont demandées au réseau d'abord (pour rester
  *   à jour) puis servies depuis le cache hors ligne ;
- * - les autres fichiers sont servis depuis le cache d'abord ;
+ * - les autres fichiers (styles, scripts, polices, images) sont servis depuis
+ *   le cache immédiatement, puis rafraîchis en arrière-plan dès que le réseau
+ *   répond (stale-while-revalidate) : à la connexion suivante, la nouvelle
+ *   version du script est déjà en cache, sans attendre ;
  * - une navigation hors ligne vers une page inconnue retombe sur l'accueil.
  *
  * Pour publier une nouvelle version, incrémentez CACHE_VERSION : l'ancien
  * cache est supprimé à l'activation du nouveau service worker.
  */
-const CACHE_VERSION = 'quiz-culture-g-v1';
+const CACHE_VERSION = 'quiz-culture-g-v2';
 
 const APP_SHELL = [
     './',
@@ -81,7 +84,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    event.respondWith(cacheFirst(request));
+    event.respondWith(staleWhileRevalidate(event));
 });
 
 /** Réseau d'abord ; en cas de coupure, réponse depuis le cache. */
@@ -105,14 +108,31 @@ async function networkFirst(request) {
     }
 }
 
-/** Cache d'abord ; le réseau complète le cache au premier passage. */
-async function cacheFirst(request) {
+/**
+ * Cache d'abord, puis mise à jour en arrière-plan : la réponse en cache est
+ * renvoyée tout de suite, pendant que le réseau rafraîchit l'entrée pour la
+ * prochaine visite. Sans cache (premier passage), la réponse réseau est
+ * attendue normalement.
+ */
+async function staleWhileRevalidate(event) {
+    const request = event.request;
     const cache = await caches.open(CACHE_VERSION);
-
     const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return cached;
 
-    const response = await fetch(request);
-    if (response && response.ok) await cache.put(request, response.clone());
-    return response;
+    const update = fetch(request)
+        .then(response => {
+            if (response && response.ok) {
+                return cache.put(request, response.clone()).then(() => response);
+            }
+            return response;
+        })
+        .catch(() => null);
+
+    if (cached) {
+        event.waitUntil(update);
+        return cached;
+    }
+
+    const response = await update;
+    return response || Response.error();
 }

@@ -68,11 +68,11 @@
                 <div class="hero__content">
                     <p class="eyebrow">
                         <span class="eyebrow__dot" aria-hidden="true"></span>
-                        Quiz de culture générale · <span data-stat="levels-count">4</span> niveaux
+                        Quiz de culture générale · <span data-stat="levels-count">…</span> niveaux
                     </p>
                     <h1 id="hero-title">Quiz <em>Culture G</em></h1>
                     <p class="hero__lead">Testez vos connaissances, gardez vos vies et découvrez jusqu’à
-                        <span data-stat="round-length">10</span> nouvelles questions à chaque manche.</p>
+                        <span data-stat="round-length">…</span> nouvelles questions à chaque manche.</p>
                     <p class="hero__text">Pas de chrono, pas de pression : choisissez votre niveau, réfléchissez à votre
                         rythme et voyez jusqu’où votre curiosité vous mène.</p>
                     <div class="hero__actions">
@@ -96,19 +96,19 @@
                     <dl class="hero-stats" aria-label="Le jeu en chiffres">
                         <div class="stat">
                             <dt>questions au total</dt>
-                            <dd data-stat="total-questions">202</dd>
+                            <dd data-stat="total-questions">…</dd>
                         </div>
                         <div class="stat">
                             <dt>niveaux de difficulté</dt>
-                            <dd data-stat="levels-count">4</dd>
+                            <dd data-stat="levels-count">…</dd>
                         </div>
                         <div class="stat">
                             <dt>questions par manche</dt>
-                            <dd data-stat="round-length">10</dd>
+                            <dd data-stat="round-length">…</dd>
                         </div>
                         <div class="stat">
-                            <dt><span data-plural="lives">vies</span> au départ</dt>
-                            <dd data-stat="lives">3</dd>
+                            <dt><span data-plural="lives">…</span> au départ</dt>
+                            <dd data-stat="lives">…</dd>
                         </div>
                     </dl>
                 </div>
@@ -174,7 +174,7 @@
                             </span>
                         </div>
                         <h3>Répondez à votre rythme</h3>
-                        <p>Jusqu’à <span data-stat="round-length">10</span> questions tirées au hasard, quatre choix et une
+                        <p>Jusqu’à <span data-stat="round-length">…</span> questions tirées au hasard, quatre choix et une
                             correction immédiate.</p>
                     </li>
                     <li class="step-card" style="--tilt: -0.6deg">
@@ -269,39 +269,11 @@
                 <header class="section__head">
                     <span class="kicker-hand" aria-hidden="true">À chacun son défi</span>
                     <h2 class="section__title" id="levels-title">Un niveau pour chaque curiosité</h2>
-                    <p class="section__intro">Les <span data-stat="total-questions">202</span> questions sont réparties
-                        en quatre niveaux de difficulté. À vous de choisir votre défi.</p>
+                    <p class="section__intro">Les <span data-stat="total-questions">…</span> questions sont réparties
+                        en <span data-stat="levels-count">…</span> niveaux de difficulté. À vous de choisir votre défi.</p>
                 </header>
-                <ul class="levels__grid" role="list">
-                    <li class="level-card level-card--1">
-                        <span class="level-card__badge">Niveau 1</span>
-                        <h3 class="level-card__name">Facile</h3>
-                        <p class="level-card__desc">Pour se mettre en jambes.</p>
-                        <p class="level-card__count"><strong data-stat="level-1">43</strong> questions</p>
-                        <span class="level-card__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    </li>
-                    <li class="level-card level-card--2">
-                        <span class="level-card__badge">Niveau 2</span>
-                        <h3 class="level-card__name">Normal</h3>
-                        <p class="level-card__desc">Le bon équilibre.</p>
-                        <p class="level-card__count"><strong data-stat="level-2">81</strong> questions</p>
-                        <span class="level-card__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    </li>
-                    <li class="level-card level-card--3">
-                        <span class="level-card__badge">Niveau 3</span>
-                        <h3 class="level-card__name">Difficile</h3>
-                        <p class="level-card__desc">Pour les plus cultivés.</p>
-                        <p class="level-card__count"><strong data-stat="level-3">53</strong> questions</p>
-                        <span class="level-card__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    </li>
-                    <li class="level-card level-card--4">
-                        <span class="level-card__badge">Niveau 4</span>
-                        <h3 class="level-card__name">Épique</h3>
-                        <p class="level-card__desc">Réservé aux plus courageux.</p>
-                        <p class="level-card__count"><strong data-stat="level-4">25</strong> questions</p>
-                        <span class="level-card__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    </li>
-                </ul>
+                <!-- Les cartes des niveaux sont générées par js/home.js à partir de QuizConfig.DIFFICULTY_LEVELS. -->
+                <ul class="levels__grid" role="list" data-levels-list></ul>
             </div>
         </section>
 

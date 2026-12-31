@@ -27,12 +27,25 @@
         roundLength: { min: 5, max: 20 },
     });
 
-    const DIFFICULTY_LABELS = Object.freeze({
-        1: 'Facile',
-        2: 'Normal',
-        3: 'Difficile',
-        4: 'Épique',
-    });
+    /**
+     * Les quatre niveaux de difficulté, dans l'ordre d'affichage.
+     * C'est la seule source de vérité : les listes déroulantes du jeu, les
+     * options de la page Paramètres et les cartes de l'accueil sont générées
+     * à partir de ce tableau par le JavaScript.
+     */
+    const DIFFICULTY_LEVELS = Object.freeze([
+        Object.freeze({ value: 1, label: 'Facile', description: 'Pour se mettre en jambes.' }),
+        Object.freeze({ value: 2, label: 'Normal', description: 'Le bon équilibre.' }),
+        Object.freeze({ value: 3, label: 'Difficile', description: 'Pour les plus cultivés.' }),
+        Object.freeze({ value: 4, label: 'Épique', description: 'Réservé aux plus courageux.' }),
+    ]);
+
+    const DIFFICULTY_LABELS = Object.freeze(
+        DIFFICULTY_LEVELS.reduce((labels, level) => {
+            labels[level.value] = level.label;
+            return labels;
+        }, {})
+    );
 
     const THEME_COLORS = Object.freeze({
         light: '#e8f1e0',
@@ -165,6 +178,7 @@
         THEME_KEY,
         DEFAULTS,
         LIMITS,
+        DIFFICULTY_LEVELS,
         DIFFICULTY_LABELS,
         normalize,
         load,

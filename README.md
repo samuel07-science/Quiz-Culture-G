@@ -65,10 +65,29 @@ La partie en cours est également enregistrée dans le stockage local : elle
 reprend là où vous l'aviez laissée même après un rechargement ou la fermeture
 du navigateur. Le bouton **Nouvelle partie** l'efface.
 
+La dernière vue visitée est mémorisée elle aussi. Si vous rouvrez le site par
+sa porte d'entrée (la racine `index.html`, ce que fait aussi l'application
+installée à son lancement) alors qu'une manche était en cours, vous retombez
+directement sur l'écran de jeu tel qu'il était : question affichée, correction,
+cœurs et progression — ou sur l'écran de résultat. La mémorisation est propre à
+chaque onglet (recharger ou rouvrir la racine dans un onglet retrouve sa
+dernière vue sans être perturbé par les autres onglets), avec la dernière vue
+du site comme valeur de repli pour un nouvel onglet ou l'application installée.
+
 Toutes les vues lisent et modifient le même état commun (`js/store.js`) :
-réglages, thème, questions et partie en cours. Chaque changement prévient
-aussitôt les vues abonnées, visibles ou masquées, ainsi que les autres onglets
-ouverts. Le thème clair ou sombre est lui aussi synchronisé entre les onglets.
+réglages, thème, questions, partie en cours et dernière vue affichée. Chaque
+changement prévient aussitôt les vues abonnées, visibles ou masquées, ainsi que
+les autres onglets ouverts. Le thème clair ou sombre est lui aussi synchronisé
+entre les onglets.
+
+Le HTML des trois pages ne contient aucune donnée en dur : c'est un squelette
+avec des emplacements vides que le JavaScript remplit à partir de
+`QuizConfig` (niveaux et limites) et de `QuizStore` (réglages, questions,
+session). Les cartes de niveaux, les options de difficulté, les boutons radio,
+les bornes et graduations des curseurs, les compteurs et les aperçus sont
+générés par `js/home.js`, `js/param.js` et `js/script.js` : modifier
+`DIFFICULTY_LEVELS` ou `LIMITS` dans `js/config.js` suffit à mettre les trois
+pages à jour.
 
 ## Installer le jeu (PWA)
 
@@ -84,29 +103,38 @@ application et fonctionne hors ligne une fois la première visite effectuée.
   mis en cache par le service worker (`sw.js`) dès la première visite. Vous
   pouvez ensuite naviguer, jouer et modifier vos paramètres sans connexion.
 - **Mise à jour** : les pages et `questions.json` sont d'abord demandées au
-  réseau, puis servies depuis le cache si la connexion manque. Pour publier une
-  nouvelle version de l'application, incrémentez `CACHE_VERSION` dans `sw.js`.
+  réseau, puis servies depuis le cache si la connexion manque. Les styles,
+  scripts, polices et images sont servis instantanément depuis le cache puis
+  rafraîchis en arrière-plan dès que le réseau répond (stratégie
+  « stale-while-revalidate »). Pour publier une nouvelle version majeure de
+  l'application, incrémentez `CACHE_VERSION` dans `sw.js`.
 - Le service worker a besoin de `http://localhost` (ou `127.0.0.1`) ou de HTTPS :
   il ne s'active pas si vous ouvrez simplement `index.html` en double-cliquant
   dessus, et le jeu fonctionne alors sans le mode hors ligne.
 
 ## Ce que vous trouverez dans le projet
 
-- `index.html` : la page d'accueil (présentation, étapes, niveaux, chiffres
-  calculés depuis `questions.json`).
-- `app.html` : les écrans d'accueil du jeu, de question et de résultat.
-- `param.html` : les réglages de la partie.
+- `index.html` : le squelette de la page d'accueil (présentation, étapes,
+  niveaux et chiffres générés par le JavaScript depuis `QuizConfig` et
+  `questions.json`).
+- `app.html` : le squelette des écrans du jeu (accueil, question, résultat) ;
+  les options de difficulté et les textes de manche viennent du JavaScript.
+- `param.html` : le squelette des réglages ; options de difficulté, bornes et
+  graduations des curseurs sont construites par `js/param.js`.
 - `css/styles.css` : la mise en page, les couleurs, les thèmes clair et sombre
   ainsi que les adaptations aux petits écrans.
 - `css/fonts.css` et `assets/fonts/` : les polices locales (Fraunces, Manrope
   et Caveat).
-- `js/config.js` : les réglages par défaut, leur validation et leur
+- `js/config.js` : les réglages par défaut, les niveaux de difficulté
+  (`DIFFICULTY_LEVELS`), les limites (`LIMITS`), leur validation et leur
   enregistrement dans le navigateur, ainsi que le thème clair/sombre (appliqué
   avant l'affichage pour éviter tout clignotement).
 - `js/store.js` : l'état commun réactif (réglages, thème, questions, partie en
-  cours) partagé par toutes les vues et synchronisé entre les onglets.
+  cours, dernière vue) partagé par toutes les vues et synchronisé entre les
+  onglets.
 - `js/router.js` : la navigation sans rechargement qui conserve les pages
-  quittées et met à jour l'adresse, le titre et le lien actif du menu.
+  quittées, mémorise la dernière vue et la rouvre à l'ouverture de la porte
+  d'entrée, et met à jour l'adresse, le titre et le lien actif du menu.
 - `js/ui.js` : les interactions communes (bouton de thème, menu mobile).
 - `js/home.js`, `js/param.js` et `js/script.js` : les contrôleurs des vues
   accueil, paramètres et jeu, branchés sur l'état commun.
