@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Quiz Culture G : testez vos connaissances générales avec des questions aléatoires et quatre niveaux de difficulté.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#e8f1e0">
+    <meta property="og:title" content="Quiz Culture G — Jeu">
+    <meta property="og:description"
+        content="Testez vos connaissances générales avec des questions aléatoires et quatre niveaux de difficulté.">
+    <meta property="og:type" content="website">
+    <title>Quiz Culture G — Jeu</title>
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Quiz Culture G">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/config.js"></script>
+</head>
+
+<body class="page-game">
+    <a class="skip-link" href="#screen">Aller au contenu principal</a>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="index.html" aria-label="Quiz Culture G, retour à l’accueil">
+                <img class="brand__mark" src="assets/images/logo.svg" alt="" width="44" height="44">
+                <span class="brand__name" aria-hidden="true">Quiz <em>Culture G</em></span>
+            </a>
+            <nav class="main-nav" id="navigation-principale" aria-label="Navigation principale">
+                <a href="index.html">Accueil</a>
+                <a href="app.html" aria-current="page">Jeu</a>
+                <a href="param.html">Paramètres</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Activer le mode sombre"
+                    aria-pressed="false" title="Passer en mode sombre">
+                    <span class="theme-toggle__thumb" aria-hidden="true">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                            stroke-width="2.4" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
+                            <path
+                                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"
+                            aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                </button>
+                <button type="button" class="nav-toggle" aria-controls="navigation-principale" aria-expanded="false"
+                    aria-label="Ouvrir le menu"><span aria-hidden="true"></span></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="screen" class="game-card" data-view="jeu" aria-label="Jeu Quiz Culture G">
+        <div id="loading-screen" class="loading-screen" aria-live="polite" aria-busy="true">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p>Chargement…</p>
+        </div>
+
+        <h1 class="game-title">Quiz <em>Culture G</em></h1>
+
+        <div id="container" aria-live="polite"></div>
+
+        <section id="start-container" class="screen" aria-label="Écran d’accueil du jeu" hidden>
+            <span class="kicker-hand" aria-hidden="true">C’est parti !</span>
+            <p class="welcome">Bienvenue dans Quiz Culture G. Testez vos connaissances et apprenez de nouvelles choses
+                grâce à notre quiz.</p>
+
+            <div class="start-panel">
+                <div class="difficulty-row">
+                    <label for="difficulty-select">Difficulté</label>
+                    <div class="select-wrap">
+                        <!-- Les options sont générées par js/script.js à partir de QuizConfig.DIFFICULTY_LEVELS. -->
+                        <select id="difficulty-select"></select>
+                        <svg class="select-wrap__chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </div>
+                </div>
+
+                <p class="start-info" id="start-round-info"></p>
+
+                <div class="start-actions">
+                    <button id="start" class="btn btn--primary btn--lg btn--block" type="button">Débuter</button>
+                    <a class="btn btn--ghost btn--lg" href="param.html">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                            <path d="M9 3.5v5M15 9.5v5M8 15.5v5" />
+                        </svg>
+                        Paramètres
+                    </a>
+                </div>
+            </div>
+
+            <p class="start-hint">Astuce : les touches <kbd>1</kbd> à <kbd>4</kbd> permettent aussi de répondre.</p>
+        </section>
+
+        <section id="question-container" class="screen" aria-label="Question en cours" hidden>
+            <div id="hp-wrapper" class="hp-wrapper" aria-live="polite"></div>
+
+            <div class="progress-block">
+                <div class="progress-meta">
+                    <span id="progress" aria-live="polite"></span>
+                    <span id="progress-percent" class="progress-percent" aria-hidden="true"></span>
+                </div>
+                <div id="progress-bar" role="progressbar" aria-label="Progression de la manche" aria-valuemin="0"
+                    aria-valuemax="100" aria-valuenow="0">
+                    <div id="content"></div>
+                </div>
+            </div>
+
+            <div id="question-card" aria-describedby="progress">
+                <h2 id="question-content"></h2>
+                <ul id="choices" class="choices" role="list"></ul>
+            </div>
+
+            <div class="controls">
+                <button id="prev-btn" class="btn btn--ghost" type="button" disabled>Précédent</button>
+                <button id="next-btn" class="btn btn--primary" type="button">Suivant</button>
+            </div>
+        </section>
+
+        <section id="final-screen" class="screen final-screen" aria-label="Résultat de la manche" hidden>
+            <span class="kicker-hand" aria-hidden="true">Fin de la manche</span>
+            <h2>Résultat</h2>
+            <p id="score" class="final-score"></p>
+            <p id="hp-status" class="final-hp"></p>
+            <p id="final-message" class="final-message"></p>
+            <div class="final-actions">
+                <button id="restart" class="btn btn--primary btn--lg" type="button">Nouvelle partie</button>
+                <a class="btn btn--ghost btn--lg" href="param.html">Modifier les paramètres</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <a class="brand brand--footer" href="index.html" aria-label="Quiz Culture G, retour à l’accueil">
+                <img class="brand__mark" src="assets/images/logo.svg" alt="" width="34" height="34">
+                <span class="brand__name" aria-hidden="true">Quiz <em>Culture G</em></span>
+            </a>
+            <nav class="site-footer__nav" aria-label="Liens de pied de page">
+                <a href="index.html">Accueil</a>
+                <a href="app.html">Jeu</a>
+                <a href="param.html">Paramètres</a>
+            </nav>
+            <p class="site-footer__copy">&copy; 2026 Quiz Culture G</p>
+        </div>
+    </footer>
+
+    <script src="js/store.js" defer></script>
+    <script src="js/router.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/home.js" defer></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/param.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+</body>
+
+</html>

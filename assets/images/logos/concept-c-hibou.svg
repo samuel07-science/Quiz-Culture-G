@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="titre-c">
+    <title id="titre-c">Logo Quiz Culture G, concept Le hibou : un hibou souriant aux grandes lunettes rondes</title>
+    <rect x="4" y="4" width="112" height="112" rx="30" fill="#0b3b27"/>
+    <path d="M30 40 27 15l20 11Z" fill="#fff8e8" stroke="#fff8e8" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M90 40 93 15 73 26Z" fill="#fff8e8" stroke="#fff8e8" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M60 22c24 0 36 20 36 42 0 24-16 36-36 36S24 88 24 64c0-22 12-42 36-42Z" fill="#fff8e8"/>
+    <path d="M25 66c0 15 5 27 16 34-9-3-16-14-16-34Z" fill="#d9ffe5"/>
+    <path d="M95 66c0 15-5 27-16 34 9-3 16-14 16-34Z" fill="#d9ffe5"/>
+    <circle cx="46" cy="56" r="15" fill="#f4b83f" stroke="#0b3b27" stroke-width="4"/>
+    <circle cx="74" cy="56" r="15" fill="#f4b83f" stroke="#0b3b27" stroke-width="4"/>
+    <circle cx="48" cy="57" r="6" fill="#0b3b27"/>
+    <circle cx="72" cy="57" r="6" fill="#0b3b27"/>
+    <circle cx="50" cy="55" r="2.2" fill="#fff8e8"/>
+    <circle cx="74" cy="55" r="2.2" fill="#fff8e8"/>
+    <path d="M60 65 54 75l6 7 6-7Z" fill="#f4b83f" stroke="#0b3b27" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M50 88c3 3 7 4.5 10 4.5s7-1.5 10-4.5" fill="none" stroke="#b6f36a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M46 94c4 3.5 9 5.5 14 5.5s10-2 14-5.5" fill="none" stroke="#b6f36a" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+</svg>
